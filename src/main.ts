@@ -1,13 +1,20 @@
-import { DecisionTreeEngine } from './core/gameEngine';
+﻿import { DecisionTreeEngine } from './core/gameEngine';
 import { verifyLeafBoundTheorem } from './core/theoremSolver';
+import { computeOptimalRoute } from './core/mathOracle';
 import { SAMPLE_RICK_MORTY_TREE } from './data/sampleTree';
 import { renderTreeSVG } from './ui/graphVisualizer';
 import { buildFallbackSceneDataUri } from './ui/sceneArt';
+import { soundFX } from './ui/soundEffects';
 
 const engine = new DecisionTreeEngine(SAMPLE_RICK_MORTY_TREE);
 const boundInfo = verifyLeafBoundTheorem(SAMPLE_RICK_MORTY_TREE);
 const totalVertices = Object.keys(SAMPLE_RICK_MORTY_TREE.vertices).length;
 const internalVertices = totalVertices - boundInfo.leafCount;
+const optimalInfo = computeOptimalRoute(SAMPLE_RICK_MORTY_TREE);
+
+// Estado del Oráculo del Teorema 2 (1 consulta por partida)
+let oracleCharges = 1;
+let oracleMessage: string | null = null;
 
 // El árbol matemático permanece oculto por defecto para conservar la experiencia de juego
 let showMathInspector = false;
@@ -27,7 +34,7 @@ function render(): void {
     ? `${import.meta.env.BASE_URL}${v.narrative.imageAsset.replace(/^\//, '')}`
     : '';
 
-  // Cápsulas verticales de ciudades/dimensiones recorridas (estilo barra lateral izquierda)
+  // Cápsulas verticales compactas de ciudades/dimensiones recorridas
   const sidebarStepsHtml = Array.from({ length: boundInfo.height + 1 }, (_, stepIdx) => {
     const visitedId = snap.pathHistory[stepIdx];
     const isCurrent = stepIdx === snap.pathHistory.length - 1;
@@ -47,20 +54,19 @@ function render(): void {
         : '#1e293b';
 
       return `
-        <div title="${cleanName}" style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+        <div title="${cleanName}" style="display:flex; flex-direction:column; align-items:center; gap:2px;">
           <div style="
-            width:52px; height:52px; border-radius:50%;
+            width:58px; height:58px; border-radius:50%;
             background:${badgeBg};
-            border:3px solid ${isCurrent ? '#39ff14' : '#0f172a'};
-            box-shadow:${isCurrent ? '0 0 14px #39ff14' : '0 3px 6px rgba(0,0,0,0.4)'};
+            border:2.5px solid ${isCurrent ? '#39ff14' : '#0f172a'};
+            box-shadow:${isCurrent ? '0 0 10px #39ff14' : '0 2px 4px rgba(0,0,0,0.4)'};
             display:flex; align-items:center; justify-content:center;
-            color:#f8fafc; font-weight:900; font-size:1.1rem;
+            color:#f8fafc; font-weight:900; font-size:1.15rem;
           ">
             ${stepVertex.isLeaf ? (stepVertex.winValue === 1 ? '&#10004;' : '&#10008;') : stepIdx + 1}
           </div>
           <span style="
-            font-size:0.68rem; font-weight:800; color:#0f172a; text-align:center;
-            max-width:86px; line-height:1.15;
+            font-size:0.74rem; font-weight:800; color:#0f172a; text-align:center; max-width:118px; line-height:1.1;
             display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
           ">
             ${cleanName}
@@ -69,18 +75,17 @@ function render(): void {
       `;
     }
 
-    // Espacio pendiente de salto dimensional
     return `
-      <div style="display:flex; flex-direction:column; align-items:center; gap:4px; opacity:0.45;">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:2px; opacity:0.45;">
         <div style="
-          width:46px; height:46px; border-radius:50%;
+          width:40px; height:40px; border-radius:50%;
           background:#cbd5e1; border:2px dashed #475569;
           display:flex; align-items:center; justify-content:center;
-          color:#334155; font-weight:800; font-size:0.9rem;
+          color:#334155; font-weight:800; font-size:0.78rem;
         ">
           ?
         </div>
-        <span style="font-size:0.65rem; font-weight:700; color:#334155;">Salto ${stepIdx + 1}</span>
+        <span style="font-size:0.7rem; font-weight:700; color:#334155;">Salto ${stepIdx + 1}</span>
       </div>
     `;
   }).join('');
@@ -88,6 +93,14 @@ function render(): void {
   app.innerHTML = `
     <style>
       @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap');
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #090d16;
+      }
       .comic-title {
         font-family: 'Bangers', 'Impact', system-ui, sans-serif;
         letter-spacing: 0.06em;
@@ -98,12 +111,13 @@ function render(): void {
       .choice-plate {
         background: #17253b;
         color: #f8fafc;
-        border: 3px solid #090d16;
-        box-shadow: 0 4px 0 #090d16;
-        transition: transform 0.12s ease, background 0.12s ease;
+        border: 3.5px solid #090d16;
+        box-shadow: 0 5px 0 #090d16;
+        transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
       }
       .choice-plate:hover {
         background: #1e3a5f;
+        border-color: #39ff14;
         transform: translateY(-2px);
       }
       .choice-plate:active {
@@ -114,8 +128,8 @@ function render(): void {
 
     <div id="game-stage" style="
       position:relative;
-      min-height:100vh;
-      width:100%;
+      height:100vh;
+      width:100vw;
       background-color:#090d16;
       background-image: ${assetUrl ? `url('${assetUrl}'), ` : ''}url('${fallbackBg}');
       background-size: cover;
@@ -123,125 +137,138 @@ function render(): void {
       display:flex;
       flex-direction:column;
       justify-content:space-between;
-      padding:18px 24px;
+      padding:12px 20px;
       box-sizing:border-box;
-      overflow-x:hidden;
+      overflow:hidden;
     ">
       <!-- CAPA SUPERIOR: HUD Y BOTONES -->
-      <header style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:14px; z-index:10;">
-        <!-- MEDIDORES DE PISTOLA DE PORTALES (ESTILO HUD DE JUEGO) -->
+      <header style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; z-index:10; flex-shrink:0;">
+        <!-- MEDIDORES DE PISTOLA DE PORTALES -->
         <div style="
           background:rgba(15, 23, 42, 0.92);
           border:3px solid #090d16;
-          border-radius:14px;
-          padding:10px 16px;
-          box-shadow:0 5px 0 #090d16;
-          display:flex;
-          flex-wrap:wrap;
-          align-items:center;
-          gap:18px;
+          border-radius:12px;
+          padding:12px 20px; box-shadow:0 5px 0 #090d16; display:flex; align-items:center; gap:20px;
         ">
           <div>
-            <div style="font-size:0.75rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:4px;">
+            <div style="font-size:0.84rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:3px;">
               &#9889; Energ&iacute;a Pistola: <span style="color:${energyColor};">${v.state.energy}%</span>
             </div>
-            <div style="width:145px; height:11px; background:#1e293b; border:2px solid #090d16; border-radius:999px; overflow:hidden;">
-              <div style="width:${energyPct}%; height:100%; background:${energyColor}; transition:width 0.25s ease;"></div>
+            <div style="width:175px; height:12px; background:#1e293b; border:2px solid #090d16; border-radius:999px; overflow:hidden;">
+              <div style="width:${energyPct}\%; height:100\%; background:${energyColor}; transition:width 0.25s ease;"></div>
             </div>
           </div>
 
-          <div style="border-left:2px solid #334155; padding-left:14px;">
-            <div style="font-size:0.75rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:2px;">
+          <div style="border-left:2px solid #334155; padding-left:12px;">
+            <div style="font-size:0.84rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:2px;">
               &#129514; Fluido Dimensional
             </div>
-            <div style="font-weight:900; font-size:0.9rem; color:${v.state.hasPortalFluid === 1 ? '#39ff14' : '#f87171'};">
+            <div style="font-weight:900; font-size:1.02rem; color:${v.state.hasPortalFluid === 1 ? '#39ff14' : '#f87171'};">
               ${v.state.hasPortalFluid === 1 ? 'CARGADO (LISTO)' : 'FRASCO VAC&Iacute;O'}
             </div>
           </div>
         </div>
 
         <!-- INSIGNIA DERECHA ESTILO PORTAL + CONTROLES -->
-        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px;">
           <div style="
             background: radial-gradient(circle at 30% 30%, #0284c7, #1e3a8a);
-            border:4px solid #39ff14;
-            box-shadow: 0 0 18px rgba(57, 255, 20, 0.55), 0 5px 0 #090d16;
+            border:3px solid #39ff14;
+            box-shadow: 0 0 14px rgba(57, 255, 20, 0.5), 0 4px 0 #090d16;
             border-radius:999px;
-            padding:8px 22px;
-            display:flex;
-            align-items:center;
-            gap:10px;
+            padding:9px 24px; display:flex; align-items:center; gap:10px;
           ">
-            <span style="font-size:1.3rem;">&#127744;</span>
-            <span class="comic-title" style="font-size:1.55rem; color:#f8fafc; text-shadow:2px 2px 0 #090d16;">
+            <span style="font-size:1.15rem;">&#127744;</span>
+            <span class="comic-title" style="font-size:1.65rem; color:#f8fafc; text-shadow:2px 2px 0 #090d16;">
               PARADOJA DIMENSIONAL
             </span>
           </div>
 
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="btn-toggle-math" style="
-              background:${showMathInspector ? '#0284c7' : '#17253b'};
-              color:#f8fafc;
-              border:2px solid #090d16;
-              box-shadow:0 3px 0 #090d16;
-              padding:7px 13px;
-              border-radius:8px;
-              font-weight:800;
-              font-size:0.8rem;
-              cursor:pointer;
-            ">
-              ${showMathInspector ? '&#128065; Ocultar Grafo' : '&#129518; Modo Matem&aacute;tico'}
-            </button>
+          <button id="btn-oracle-hint" ${oracleCharges === 0 ? 'disabled' : ''} title="Consulta el Teorema 2 (v ∈ G) sin revelar el árbol" style="
+            background:${oracleCharges > 0 ? '#581c87' : '#1e293b'};
+            color:${oracleCharges > 0 ? '#f3e8ff' : '#64748b'};
+            border:2.5px solid #090d16;
+            box-shadow:0 3px 0 #090d16;
+            padding:11px 16px;
+            border-radius:10px;
+            font-weight:800;
+            font-size:0.95rem;
+            cursor:${oracleCharges > 0 ? 'pointer' : 'not-allowed'};
+          ">
+            &#128302; Sensor Teorema 2 (${oracleCharges})
+          </button>
 
-            <button id="btn-reset" style="
-              background:#17253b;
-              color:#fde047;
-              border:2px solid #090d16;
-              box-shadow:0 3px 0 #090d16;
-              padding:7px 13px;
-              border-radius:8px;
-              font-weight:800;
-              font-size:0.8rem;
-              cursor:pointer;
-            ">
-              &#8634; Reiniciar
-            </button>
-          </div>
+          <button id="btn-toggle-math" style="
+            background:${showMathInspector ? '#0284c7' : '#17253b'};
+            color:#f8fafc;
+            border:2.5px solid #090d16;
+            box-shadow:0 3px 0 #090d16;
+            padding:11px 18px; border-radius:10px; font-weight:800; font-size:0.95rem;
+            cursor:pointer;
+          ">
+            ${showMathInspector ? '&#128065; Ocultar Grafo' : '&#129518; Modo Matem&aacute;tico'}
+          </button>
+
+          <button id="btn-toggle-sound" title="Activar o silenciar efectos de sonido" style="
+            background:#17253b;
+            color:#39ff14;
+            border:2.5px solid #090d16;
+            box-shadow:0 3px 0 #090d16;
+            padding:11px 15px;
+            border-radius:10px;
+            font-weight:800;
+            font-size:0.95rem;
+            cursor:pointer;
+          ">
+            ${soundFX.isMuted() ? '&#128263;' : '&#128266;'}
+          </button>
+
+          <button id="btn-reset" style="
+            background:#17253b;
+            color:#fde047;
+            border:2.5px solid #090d16;
+            box-shadow:0 3px 0 #090d16;
+            padding:11px 18px; border-radius:10px; font-weight:800; font-size:0.95rem;
+            cursor:pointer;
+          ">
+            &#8634; Reiniciar
+          </button>
         </div>
       </header>
 
-      <!-- ZONA CENTRAL: BARRA LATERAL VERTICAL + VISOR MATEMÁTICO (SI ESTÁ ACTIVO) -->
+      <!-- ZONA CENTRAL FLEXIBLE: BARRA LATERAL + VISOR MATEMÁTICO -->
       <div style="
         display:flex;
         justify-content:space-between;
         align-items:center;
-        gap:20px;
-        margin:14px 0;
+        gap:16px;
+        margin:4px 0;
         z-index:10;
         flex:1;
+        min-height:0;
       ">
-        <!-- BARRA VERTICAL IZQUIERDA DE RUTA DE DIMENSIONES (ESTILO REFERENCIA) -->
+        <!-- BARRA VERTICAL IZQUIERDA DE RUTA DE DIMENSIONES -->
         <aside style="
-          width:104px;
+          width:132px;
           background:#dcfce7;
-          border:4px solid #090d16;
-          border-radius:18px;
-          box-shadow:0 6px 0 #090d16;
+          border:3px solid #090d16;
+          border-radius:16px;
+          box-shadow:0 5px 0 #090d16;
           overflow:hidden;
           flex-shrink:0;
         ">
           <div style="
             background:#17253b;
             color:#39ff14;
-            padding:8px 6px;
+            padding:5px 4px;
             text-align:center;
             border-bottom:3px solid #090d16;
           ">
-            <div class="comic-title" style="font-size:1.05rem; line-height:1;">RUTA</div>
-            <div style="font-size:0.65rem; color:#94a3b8; font-weight:700;">Salto ${snap.depth}/${boundInfo.height}</div>
+            <div class="comic-title" style="font-size:1.25rem; line-height:1;">RUTA</div>
+            <div style="font-size:0.72rem; color:#94a3b8; font-weight:700;">Salto ${snap.depth}/${boundInfo.height}</div>
           </div>
 
-          <div style="padding:12px 6px; display:flex; flex-direction:column; gap:12px; align-items:center;">
+          <div style="padding:10px 6px; display:flex; flex-direction:column; gap:10px; align-items:center;">
             ${sidebarStepsHtml}
           </div>
         </aside>
@@ -252,18 +279,24 @@ function render(): void {
             ? `
               <section style="
                 flex:1;
-                max-width:920px;
+                max-width:860px;
+                height:100%;
+                max-height:395px;
                 margin:0 auto;
                 background:rgba(15, 23, 42, 0.96);
-                border:4px solid #090d16;
-                border-radius:16px;
-                box-shadow:0 8px 0 #090d16;
-                padding:18px;
+                border:3px solid #090d16;
+                border-radius:14px;
+                box-shadow:0 6px 0 #090d16;
+                padding:12px 16px;
                 color:#f8fafc;
+                display:flex;
+                flex-direction:column;
+                justify-content:space-between;
+                box-sizing:border-box;
               ">
-                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-                  <strong style="color:#38bdf8; font-size:1rem;">Modelo Formal T = (V, E, r) &middot; V&eacute;rtice ${v.id}</strong>
-                  <div style="display:flex; gap:10px; font-size:0.75rem; color:#cbd5e1;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-shrink:0;">
+                  <strong style="color:#38bdf8; font-size:1.15rem;">Modelo Formal T = (V, E, r) &middot; V&eacute;rtice ${v.id}</strong>
+                  <div style="display:flex; gap:10px; font-size:0.72rem; color:#cbd5e1;">
                     <span><span style="color:#39ff14;">&#9679;</span> Actual</span>
                     <span><span style="color:#38bdf8;">&#9679;</span> Visitado</span>
                     <span><span style="color:#4ade80;">&#9679;</span> Victoria</span>
@@ -271,9 +304,9 @@ function render(): void {
                   </div>
                 </div>
 
-                <div id="tree-canvas" style="height:320px; margin-bottom:12px;"></div>
+                <div id="tree-canvas" style="flex:1; min-height:0; margin-bottom:8px;"></div>
 
-                <div style="background:#020617; border:1px solid #334155; border-radius:8px; padding:10px 14px; font-family:monospace; font-size:0.82rem; line-height:1.6;">
+                <div style="background:#020617; border:1px solid #334155; border-radius:6px; padding:7px 12px; font-family:monospace; font-size:0.78rem; line-height:1.45; flex-shrink:0;">
                   <div>
                     <strong>Estado:</strong> S(${v.id}) = (${v.state.energy}, ${v.state.hasPortalFluid}) &middot; &Phi;(${v.id}) = ${phiHolds ? '1' : '0'} &middot; |V| = ${totalVertices} (|V<sub>I</sub>|=${internalVertices}, |L|=${boundInfo.leafCount})
                   </div>
@@ -289,42 +322,36 @@ function render(): void {
         }
       </div>
 
-      <!-- CAJA DE DIÁLOGO INFERIOR ESTILO CÓMIC / NOVELA VISUAL -->
-      <footer style="max-width:1060px; width:100%; margin:0 auto; position:relative; padding-top:26px; z-index:10;">
+      <!-- CAJA DE DIÁLOGO INFERIOR CON BOTONES GRANDES ESTILO CÓMIC -->
+      <footer style="max-width:1280px; width:100%; margin:0 auto; position:relative; padding-top:26px; z-index:10; flex-shrink:0;">
         <!-- PLACA DE PERSONAJE / DIMENSIÓN SUPERPUESTA -->
         <div style="
           position:absolute;
           top:0;
-          left:22px;
+          left:20px;
           background:#17253b;
-          border:4px solid #090d16;
+          border:3px solid #090d16;
           border-radius:999px;
-          padding:6px 26px 6px 68px;
-          box-shadow:0 4px 0 #090d16;
-          display:flex;
-          align-items:center;
-          min-height:42px;
+          padding:7px 28px 7px 68px; box-shadow:0 4px 0 #090d16; display:flex; align-items:center; min-height:42px;
           z-index:2;
         ">
-          <!-- AVATAR CIRCULAR DE PORTAL -->
           <div style="
             position:absolute;
-            left:-6px;
-            width:58px;
-            height:58px;
+            left:-4px;
+            width:58px; height:58px;
             border-radius:50%;
             background:radial-gradient(circle, #bef264 15%, #39ff14 55%, #15803d 100%);
-            border:4px solid #090d16;
+            border:3px solid #090d16;
             display:flex;
             align-items:center;
             justify-content:center;
-            font-size:1.6rem;
-            box-shadow:0 3px 0 #090d16;
+            font-size:1.3rem;
+            box-shadow:0 2px 0 #090d16;
           ">
             ${snap.isGameOver ? (snap.hasWon ? '&#127942;' : '&#128128;') : '&#128300;'}
           </div>
 
-          <span class="comic-title" style="font-size:1.45rem; color:#f8fafc; text-shadow:2px 2px 0 #090d16;">
+          <span class="comic-title" style="font-size:1.55rem; color:#f8fafc; text-shadow:2px 2px 0 #090d16;">
             ${v.narrative.title}
           </span>
         </div>
@@ -333,15 +360,30 @@ function render(): void {
         <div style="
           background:#fef08a;
           color:#090d16;
-          border:4px solid #090d16;
-          border-radius:16px;
-          padding:36px 28px 24px;
-          box-shadow:0 8px 0 #090d16;
+          border:3.5px solid #090d16;
+          border-radius:14px;
+          padding:32px 28px 20px;
+          box-shadow:0 6px 0 #090d16;
         ">
+          ${
+            oracleMessage
+              ? `<div style="
+                   background:#1e1b4b;
+                   color:#e0e7ff;
+                   border:2.5px solid #090d16;
+                   border-radius:10px;
+                   padding:8px 14px;
+                   margin-bottom:10px;
+                   font-size:0.92rem;
+                   font-weight:700;
+                 ">
+                   ${oracleMessage}
+                 </div>`
+              : ''
+          }
+
           <p class="comic-body" style="
-            margin:0 0 22px;
-            font-size:1.18rem;
-            line-height:1.5;
+            margin:0 0 18px; font-size:1.25rem; line-height:1.42;
             font-weight:700;
             color:#1e293b;
           ">
@@ -351,23 +393,27 @@ function render(): void {
           ${
             !snap.isGameOver
               ? `
-                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:14px;">
+                <div style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:14px;">
                   <button id="btn-0" class="choice-plate comic-title" style="
-                    padding:14px 20px;
-                    border-radius:10px;
-                    font-size:1.25rem;
+                    padding:20px 28px; min-height:88px; border-radius:14px; font-size:1.75rem; letter-spacing:0.04em;
+                    line-height:1.2;
                     cursor:pointer;
                     text-align:center;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
                   ">
                     ${v.narrative.option0Label}
                   </button>
 
                   <button id="btn-1" class="choice-plate comic-title" style="
-                    padding:14px 20px;
-                    border-radius:10px;
-                    font-size:1.25rem;
+                    padding:20px 28px; min-height:88px; border-radius:14px; font-size:1.75rem; letter-spacing:0.04em;
+                    line-height:1.2;
                     cursor:pointer;
                     text-align:center;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
                   ">
                     ${v.narrative.option1Label}
                   </button>
@@ -379,18 +425,14 @@ function render(): void {
                     background:${snap.hasWon ? '#15803d' : '#991b1b'};
                     color:#f8fafc;
                     border:3px solid #090d16;
-                    padding:10px 24px;
-                    border-radius:10px;
-                    font-size:1.45rem;
+                    padding:16px 28px; min-height:76px; border-radius:14px; font-size:1.65rem; display:flex; align-items:center;
                     text-shadow:2px 2px 0 #090d16;
                   ">
-                    ${snap.hasWon ? '&#10004; ¡ESCAPARON CON ÉXITO!' : '&#10008; ¡ATRAPADOS EN LA DIMENSIÓN!'}
+                    ${snap.hasWon ? `&#10004; ¡VICTORIA! (Energía: ${v.state.energy}% / Óptimo e*=${optimalInfo.maxWinningEnergy}%)` : '&#10008; ¡ATRAPADOS EN LA DIMENSIÓN!'}
                   </div>
 
                   <button id="btn-play-again" class="choice-plate comic-title" style="
-                    padding:12px 24px;
-                    border-radius:10px;
-                    font-size:1.25rem;
+                    padding:18px 30px; min-height:76px; border-radius:14px; font-size:1.55rem;
                     cursor:pointer;
                   ">
                     &#8634; INTENTAR OTRA RUTA
@@ -399,9 +441,7 @@ function render(): void {
                   ${
                     !showMathInspector
                       ? `<button id="btn-reveal-tree" class="choice-plate comic-title" style="
-                           padding:12px 20px;
-                           border-radius:10px;
-                           font-size:1.15rem;
+                           padding:18px 28px; min-height:76px; border-radius:14px; font-size:1.45rem;
                            color:#38bdf8;
                            cursor:pointer;
                          ">
@@ -424,6 +464,17 @@ function render(): void {
     }
   }
 
+  document.getElementById('btn-oracle-hint')?.addEventListener('click', () => {
+    if (oracleCharges <= 0) return;
+    const currentSnap = engine.getSnapshot();
+    oracleCharges -= 1;
+    oracleMessage = currentSnap.canStillWin
+      ? `SENSOR TEOREMA 2: ¡Aún hay esperanza! El vértice actual pertenece a G (existen ${currentSnap.remainingWinningPaths} rutas ganadoras en este subárbol).`
+      : `SENSOR TEOREMA 2: ¡Alerta crítica! Entraste en una rama sin salida (v ∉ G, η(v) = 0). Ninguna decisión futura lleva a W(l) = 1.`;
+    soundFX.playPortalJump(1);
+    render();
+  });
+
   document.getElementById('btn-toggle-math')?.addEventListener('click', () => {
     showMathInspector = !showMathInspector;
     render();
@@ -434,25 +485,52 @@ function render(): void {
     render();
   });
 
+  document.getElementById('btn-toggle-sound')?.addEventListener('click', () => {
+    soundFX.toggleMute();
+    render();
+  });
+
   document.getElementById('btn-reset')?.addEventListener('click', () => {
+    oracleCharges = 1;
+    oracleMessage = null;
+    soundFX.playReset();
     engine.reset();
     render();
   });
 
   document.getElementById('btn-play-again')?.addEventListener('click', () => {
+    oracleCharges = 1;
+    oracleMessage = null;
+    soundFX.playReset();
     engine.reset();
     render();
   });
 
   document.getElementById('btn-0')?.addEventListener('click', () => {
     engine.makeDecision(0);
+    const nextSnap = engine.getSnapshot();
+    if (nextSnap.isGameOver) {
+      nextSnap.hasWon ? soundFX.playVictory() : soundFX.playDefeat();
+    } else {
+      soundFX.playPortalJump(0);
+    }
     render();
   });
 
   document.getElementById('btn-1')?.addEventListener('click', () => {
     engine.makeDecision(1);
+    const nextSnap = engine.getSnapshot();
+    if (nextSnap.isGameOver) {
+      nextSnap.hasWon ? soundFX.playVictory() : soundFX.playDefeat();
+    } else {
+      soundFX.playPortalJump(1);
+    }
     render();
   });
 }
 
 render();
+
+
+
+
