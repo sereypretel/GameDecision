@@ -15,8 +15,8 @@ export function renderTreeSVG(
   currentId: VertexId,
   pathHistory: readonly VertexId[]
 ): void {
-  const width = 620;
-  const levelHeight = 95;
+  const width = 840;
+  const levelHeight = 96;
   const coords: Record<VertexId, NodeCoords> = {};
   let maxDepth = 0;
 
@@ -24,7 +24,7 @@ export function renderTreeSVG(
   function computeLayout(vId: VertexId, depth: number, minX: number, maxX: number): void {
     if (depth > maxDepth) maxDepth = depth;
     const x = (minX + maxX) / 2;
-    const y = 45 + depth * levelHeight;
+    const y = 44 + depth * levelHeight;
     coords[vId] = { x, y };
 
     const vertex = tree.vertices[vId];
@@ -35,8 +35,8 @@ export function renderTreeSVG(
     }
   }
 
-  computeLayout(tree.root, 0, 20, width - 20);
-  const height = Math.max(300, (maxDepth + 1) * levelHeight + 40);
+  computeLayout(tree.root, 0, 28, width - 28);
+  const height = Math.max(380, (maxDepth + 1) * levelHeight + 36);
 
   // Construir conjunto de aristas recorridas en el camino actual
   const traversedEdges = new Set<string>();
@@ -50,16 +50,16 @@ export function renderTreeSVG(
     children.forEach((vId, idx) => {
       const vPos = coords[vId];
       const isTraversed = traversedEdges.has(`${uId}->${vId}`);
-      const stroke = isTraversed ? '#39ff14' : '#475569';
-      const strokeWidth = isTraversed ? 3.5 : 1.8;
-      const midX = (uPos.x + vPos.x) / 2 + (idx === 0 ? -10 : 10);
+      const stroke = isTraversed ? '#39ff14' : '#334155';
+      const strokeWidth = isTraversed ? 3.2 : 1.6;
+      const midX = (uPos.x + vPos.x) / 2 + (idx === 0 ? -9 : 9);
       const midY = (uPos.y + vPos.y) / 2;
 
       edgesSvg += `
         <line x1="${uPos.x}" y1="${uPos.y}" x2="${vPos.x}" y2="${vPos.y}"
               stroke="${stroke}" stroke-width="${strokeWidth}" />
-        <text x="${midX}" y="${midY}" fill="${isTraversed ? '#39ff14' : '#94a3b8'}"
-              font-size="11" font-family="monospace" text-anchor="middle">${idx}</text>
+        <text x="${midX}" y="${midY}" fill="${isTraversed ? '#39ff14' : '#64748b'}"
+              font-size="11" font-weight="bold" font-family="monospace" text-anchor="middle">${idx}</text>
       `;
     });
   }
@@ -83,18 +83,23 @@ export function renderTreeSVG(
       stroke = vertex.winValue === 1 ? '#4ade80' : '#f87171';
     }
 
+    const radius = isCurrent ? 21 : 18;
+    const fontSize = vId.length >= 5 ? 9.5 : 11;
+
     nodesSvg += `
       <g>
-        <circle cx="${pos.x}" cy="${pos.y}" r="${isCurrent ? 20 : 16}"
+        <title>${vId}: ${vertex.narrative.title} | S(${vId}) = (e=${vertex.state.energy}, p=${vertex.state.hasPortalFluid})</title>
+        <circle cx="${pos.x}" cy="${pos.y}" r="${radius}"
                 fill="${fill}" stroke="${stroke}" stroke-width="${isCurrent ? 3.5 : 2}" />
-        <text x="${pos.x}" y="${pos.y + 4}" fill="#f8fafc" font-size="12"
+        <text x="${pos.x}" y="${pos.y + 3.5}" fill="#f8fafc" font-size="${fontSize}"
               font-weight="bold" font-family="monospace" text-anchor="middle">${vId}</text>
       </g>
     `;
   }
 
   container.innerHTML = `
-    <svg viewBox="0 0 ${width} ${height}" width="100%" height="100%" style="background:#0f172a; border-radius:8px; border:1px solid #334155;">
+    <svg viewBox="0 0 ${width} ${height}" width="100%" height="100%"
+         style="background:#090d16; border-radius:8px; border:1px solid #334155; display:block;">
       ${edgesSvg}
       ${nodesSvg}
     </svg>
