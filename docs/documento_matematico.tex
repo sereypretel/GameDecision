@@ -1,11 +1,12 @@
-\documentclass[11pt, a4paper]{article}
+﻿\documentclass[11pt, a4paper]{article}
 \usepackage[a4paper, margin=2.2cm]{geometry}
 \usepackage{fontspec}
 \usepackage[spanish, english, bidi=basic, provide=*]{babel}
 \babelprovide[import, onchar=ids fonts]{spanish}
 \babelprovide[import, onchar=ids fonts]{english}
 \babelfont{rm}{Noto Sans}
-\usepackage{amsmath, amssymb, amsthm}
+\\usepackage{amsmath, amssymb, amsthm}
+\\usepackage{graphicx}
 \usepackage{enumitem}
 \setlist[itemize]{label=-}
 \usepackage{hyperref}
@@ -36,9 +37,9 @@
 \textbf{Integrantes del Grupo:}
 \begin{itemize}[noitemsep, topsep=2pt]
     \item Sebastián Eisneider Rey Pretel
-    \item \textit{[Nombre Completo Integrante 2]}
-    \item \textit{[Nombre Completo Integrante 3]}
-    \item \textit{[Nombre Completo Integrante 4]}
+    \item Hernando Esteban Castro Urrea
+    \item Juan Pablo Caceres Gambasica
+
 \end{itemize}
 
 \section{Definiciones Formales del Modelo}
@@ -199,5 +200,24 @@ Además, $v \in G \iff \eta(v) \geq 1$, y el algoritmo que evalúa $\eta(r)$ tie
 \begin{proof}
 Si $v \in L$, entonces $L_v = \{v\}$ y el conjunto $\{l \in \{v\} \mid W(l) = 1\}$ tiene cardinalidad $1$ si $W(v) = 1$ y $0$ si $W(v) = 0$, es decir, $\eta(v) = W(v)$. Si $v \in V_I$, por el Lema 2.1 se tiene $L_{v_0} \cap L_{v_1} = \emptyset$, por lo cual $\{l \in L_v \mid W(l) = 1\} = \{l \in L_{v_0} \mid W(l) = 1\} \sqcup \{l \in L_{v_1} \mid W(l) = 1\}$. Por el principio de adición para conjuntos disjuntos, $\eta(v) = \eta(v_0) + \eta(v_1)$. Finalmente, cada vértice $v \in V$ es procesado una única vez en tiempo $\mathcal{O}(1)$ mediante recorrido en post-orden, tomando tiempo total $\mathcal{O}(|V|)$, donde $|V| \leq 2^{h+1} - 1 \in \mathcal{O}(2^h)$.
 \end{proof}
+
+\section{Instanciación Computacional y Validación Empírica}
+
+El modelo formal desarrollado fue implementado en TypeScript bajo una arquitectura modular verificada mediante pruebas unitarias automatizadas (\textit{Vitest}) y desplegada en línea en \url{https://sereypretel.github.io/GameDecision/} (código fuente en \url{https://github.com/sereypretel/GameDecision}).
+
+Para la instancia principal del videojuego (\textit{Paradoja Dimensional}), se construyó un árbol binario de decisión de altura $h = 4$ con las siguientes métricas exactas verificadas en tiempo de ejecución:
+\begin{itemize}[noitemsep, topsep=2pt]
+    \item \textbf{Cardinalidad estructural:} $|V| = 21$ vértices totales, particionados en $|V_I| = 10$ vértices internos de decisión y $|L| = 11$ estados terminales (hojas), satisfaciendo la cota del Teorema 3.1 ($11 \leq 2^4 = 16$).
+    \item \textbf{Conjunto de estados ganadores:} Mediante el algoritmo recursivo del Corolario 3.1 se determinó que $\eta(r) = 4$ hojas satisfacen $W(l) = 1$, con una energía máxima óptima alcanzable de $e^* = 95$ unidades.
+    \item \textbf{Oráculo interactivo en vivo:} La interfaz incorpora un sensor que evalúa la pertenencia $v \in G \iff \eta(v) \geq 1$ en cualquier estado intermedio de la partida sin revelar la topología completa del grafo.
+\end{itemize}
+
+\begin{figure}[h!]
+    \centering
+    % Guarda tu captura de pantalla del Modo Matemático como docs/grafo_21_vertices.png
+    \includegraphics[width=0.95\textwidth]{grafo_21_vertices.png}
+    \caption{Visualización del árbol binario de decisión $T = (V, E, r)$ con $|V| = 21$ vértices, $|L| = 11$ hojas y resaltado de una ruta ganadora completa hacia $W(l) = 1$.}
+    \label{fig:grafo_decision}
+\end{figure}
 
 \end{document}
