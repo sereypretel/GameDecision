@@ -124,6 +124,208 @@ function render(): void {
         transform: translateY(2px);
         box-shadow: 0 1px 0 #090d16;
       }
+
+      /* === DISEÑO RESPONSIVO PARA MÓVILES === */
+      @media (max-width: 820px) {
+        html, body {
+          height: auto !important;
+          min-height: 100dvh !important;
+          overflow-x: hidden !important;
+          overflow-y: auto !important;
+        }
+
+        #game-stage {
+          height: auto !important;
+          min-height: 100dvh !important;
+          width: 100% !important;
+          padding: 10px !important;
+          gap: 10px !important;
+          overflow: visible !important;
+          box-sizing: border-box !important;
+        }
+
+        /* Header apilado: título arriba, medidores y botones abajo en grid */
+        #game-stage > header {
+          flex-direction: column !important;
+          align-items: stretch !important;
+          gap: 8px !important;
+        }
+
+        #game-stage > header > div:first-child {
+          padding: 8px 12px !important;
+          gap: 12px !important;
+          justify-content: space-between !important;
+        }
+
+        #game-stage > header > div:first-child > div:first-child > div:last-child {
+          width: 120px !important;
+        }
+
+        #game-stage > header > div:last-child {
+          display: grid !important;
+          grid-template-columns: 1fr 1fr !important;
+          gap: 6px !important;
+          width: 100% !important;
+        }
+
+        /* Insignia del título ocupa todo el ancho arriba */
+        #game-stage > header > div:last-child > div:first-child {
+          grid-column: 1 / -1 !important;
+          order: -1 !important;
+          justify-content: center !important;
+          padding: 6px 14px !important;
+        }
+
+        #game-stage > header > div:last-child > div:first-child .comic-title {
+          font-size: 1.3rem !important;
+        }
+
+        #btn-oracle-hint,
+        #btn-toggle-math {
+          padding: 9px 8px !important;
+          font-size: 0.8rem !important;
+          text-align: center !important;
+        }
+
+        #btn-toggle-sound,
+        #btn-reset {
+          padding: 8px !important;
+          font-size: 0.85rem !important;
+        }
+
+        /* Zona central en columna */
+        #game-stage > div {
+          flex-direction: column !important;
+          align-items: stretch !important;
+          gap: 10px !important;
+          margin: 0 !important;
+          flex: none !important;
+        }
+
+        /* Barra de ruta convertida en tira horizontal compacta */
+        #game-stage aside {
+          width: 100% !important;
+          display: flex !important;
+          flex-direction: column !important;
+        }
+
+        #game-stage aside > div:first-child {
+          display: flex !important;
+          justify-content: space-between !important;
+          align-items: center !important;
+          padding: 5px 12px !important;
+        }
+
+        #game-stage aside > div:last-child {
+          flex-direction: row !important;
+          justify-content: space-around !important;
+          align-items: flex-start !important;
+          padding: 8px 6px !important;
+          gap: 4px !important;
+          overflow-x: auto !important;
+        }
+
+        #game-stage aside > div:last-child > div > div:first-child {
+          width: 36px !important;
+          height: 36px !important;
+          font-size: 0.9rem !important;
+        }
+
+        #game-stage aside > div:last-child span {
+          font-size: 0.62rem !important;
+          max-width: 62px !important;
+        }
+
+        /* Visor matemático deslizable en móvil */
+        #game-stage section {
+          width: 100% !important;
+          max-width: 100% !important;
+          height: auto !important;
+          max-height: none !important;
+          padding: 10px !important;
+        }
+
+        #tree-canvas {
+          overflow-x: auto !important;
+          -webkit-overflow-scrolling: touch !important;
+        }
+
+        #tree-canvas svg {
+          min-width: 620px !important;
+          height: 240px !important;
+        }
+
+        /* Footer y placa de título sin superposición */
+        #game-stage > footer {
+          padding-top: 0 !important;
+          display: flex !important;
+          flex-direction: column !important;
+        }
+
+        #game-stage > footer > div:first-child {
+          position: relative !important;
+          top: auto !important;
+          left: auto !important;
+          align-self: flex-start !important;
+          margin-bottom: -14px !important;
+          margin-left: 8px !important;
+          padding: 5px 16px 5px 48px !important;
+          min-height: 34px !important;
+          max-width: calc(100% - 16px) !important;
+          box-sizing: border-box !important;
+        }
+
+        #game-stage > footer > div:first-child > div:first-child {
+          width: 42px !important;
+          height: 42px !important;
+          font-size: 1.05rem !important;
+        }
+
+        #game-stage > footer > div:first-child .comic-title {
+          font-size: 1.15rem !important;
+          line-height: 1.1 !important;
+        }
+
+        /* Cuadro amarillo de diálogo y botones de decisión */
+        #game-stage > footer > div:last-child {
+          padding: 22px 14px 14px !important;
+        }
+
+        #game-stage > footer > div:last-child p.comic-body {
+          font-size: 1.02rem !important;
+          line-height: 1.38 !important;
+          margin-bottom: 12px !important;
+        }
+
+        #game-stage > footer > div:last-child > div {
+          grid-template-columns: 1fr !important;
+          gap: 10px !important;
+        }
+
+        #btn-0,
+        #btn-1 {
+          min-height: 56px !important;
+          padding: 12px 14px !important;
+          font-size: 1.2rem !important;
+        }
+
+        #game-stage > footer > div:last-child > div > div.comic-title {
+          font-size: 1.15rem !important;
+          padding: 12px 14px !important;
+          min-height: auto !important;
+          text-align: center !important;
+          width: 100% !important;
+          box-sizing: border-box !important;
+        }
+
+        #btn-play-again,
+        #btn-reveal-tree {
+          width: 100% !important;
+          min-height: 52px !important;
+          padding: 12px !important;
+          font-size: 1.15rem !important;
+        }
+      }
     </style>
 
     <div id="game-stage" style="
