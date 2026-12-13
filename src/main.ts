@@ -34,7 +34,7 @@ function render(): void {
     ? `${import.meta.env.BASE_URL}${v.narrative.imageAsset.replace(/^\//, '')}`
     : '';
 
-  // Cápsulas verticales compactas de ciudades/dimensiones recorridas
+  // Cápsulas verticales ultra compactas de ciudades/dimensiones recorridas
   const sidebarStepsHtml = Array.from({ length: boundInfo.height + 1 }, (_, stepIdx) => {
     const visitedId = snap.pathHistory[stepIdx];
     const isCurrent = stepIdx === snap.pathHistory.length - 1;
@@ -54,20 +54,20 @@ function render(): void {
         : '#1e293b';
 
       return `
-        <div title="${cleanName}" style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+        <div title="${cleanName}" style="display:flex; flex-direction:column; align-items:center; gap:1px;">
           <div style="
-            width:58px; height:58px; border-radius:50%;
+            width:28px; height:28px; border-radius:50%;
             background:${badgeBg};
-            border:2.5px solid ${isCurrent ? '#39ff14' : '#0f172a'};
-            box-shadow:${isCurrent ? '0 0 10px #39ff14' : '0 2px 4px rgba(0,0,0,0.4)'};
+            border:2px solid ${isCurrent ? '#39ff14' : '#0f172a'};
+            box-shadow:${isCurrent ? '0 0 8px #39ff14' : '0 1px 3px rgba(0,0,0,0.4)'};
             display:flex; align-items:center; justify-content:center;
-            color:#f8fafc; font-weight:900; font-size:1.15rem;
+            color:#f8fafc; font-weight:900; font-size:0.78rem;
           ">
             ${stepVertex.isLeaf ? (stepVertex.winValue === 1 ? '&#10004;' : '&#10008;') : stepIdx + 1}
           </div>
           <span style="
-            font-size:0.74rem; font-weight:800; color:#0f172a; text-align:center; max-width:118px; line-height:1.1;
-            display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+            font-size:0.56rem; font-weight:800; color:#0f172a; text-align:center; max-width:68px; line-height:1.05;
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
           ">
             ${cleanName}
           </span>
@@ -76,16 +76,16 @@ function render(): void {
     }
 
     return `
-      <div style="display:flex; flex-direction:column; align-items:center; gap:2px; opacity:0.45;">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:1px; opacity:0.45;">
         <div style="
-          width:40px; height:40px; border-radius:50%;
-          background:#cbd5e1; border:2px dashed #475569;
+          width:22px; height:22px; border-radius:50%;
+          background:#cbd5e1; border:1.5px dashed #475569;
           display:flex; align-items:center; justify-content:center;
-          color:#334155; font-weight:800; font-size:0.78rem;
+          color:#334155; font-weight:800; font-size:0.65rem;
         ">
           ?
         </div>
-        <span style="font-size:0.7rem; font-weight:700; color:#334155;">Salto ${stepIdx + 1}</span>
+        <span style="font-size:0.54rem; font-weight:700; color:#334155;">Salto ${stepIdx + 1}</span>
       </div>
     `;
   }).join('');
@@ -202,38 +202,40 @@ function render(): void {
           flex: none !important;
         }
 
-        /* Barra de ruta convertida en tira horizontal compacta */
+        /* Barra de ruta convertida en tira horizontal ultra compacta */
         #game-stage aside {
           width: 100% !important;
           display: flex !important;
           flex-direction: column !important;
+          border-radius: 10px !important;
         }
 
         #game-stage aside > div:first-child {
           display: flex !important;
           justify-content: space-between !important;
           align-items: center !important;
-          padding: 5px 12px !important;
+          padding: 3px 10px !important;
         }
 
         #game-stage aside > div:last-child {
           flex-direction: row !important;
           justify-content: space-around !important;
           align-items: flex-start !important;
-          padding: 8px 6px !important;
-          gap: 4px !important;
+          padding: 5px 4px !important;
+          gap: 2px !important;
           overflow-x: auto !important;
         }
 
         #game-stage aside > div:last-child > div > div:first-child {
-          width: 36px !important;
-          height: 36px !important;
-          font-size: 0.9rem !important;
+          width: 26px !important;
+          height: 26px !important;
+          font-size: 0.75rem !important;
+          border-width: 2px !important;
         }
 
         #game-stage aside > div:last-child span {
-          font-size: 0.62rem !important;
-          max-width: 62px !important;
+          font-size: 0.56rem !important;
+          max-width: 54px !important;
         }
 
         /* Visor matemático deslizable en móvil */
@@ -357,7 +359,7 @@ function render(): void {
               &#9889; Energ&iacute;a Pistola: <span style="color:${energyColor};">${v.state.energy}%</span>
             </div>
             <div style="width:175px; height:12px; background:#1e293b; border:2px solid #090d16; border-radius:999px; overflow:hidden;">
-              <div style="width:${energyPct}\%; height:100\%; background:${energyColor}; transition:width 0.25s ease;"></div>
+              <div style="width:${energyPct}%; height:100%; background:${energyColor}; transition:width 0.25s ease;"></div>
             </div>
           </div>
 
@@ -449,28 +451,29 @@ function render(): void {
         flex:1;
         min-height:0;
       ">
-        <!-- BARRA VERTICAL IZQUIERDA DE RUTA DE DIMENSIONES -->
+        <!-- BARRA VERTICAL IZQUIERDA COMPACTA DE RUTA -->
         <aside style="
-          width:132px;
-          background:#dcfce7;
-          border:3px solid #090d16;
-          border-radius:16px;
-          box-shadow:0 5px 0 #090d16;
+          width:78px;
+          background:rgba(220, 252, 231, 0.94);
+          border:2.5px solid #090d16;
+          border-radius:12px;
+          box-shadow:0 4px 0 #090d16;
           overflow:hidden;
           flex-shrink:0;
+          align-self:center;
         ">
           <div style="
             background:#17253b;
             color:#39ff14;
-            padding:5px 4px;
+            padding:3px 4px;
             text-align:center;
-            border-bottom:3px solid #090d16;
+            border-bottom:2.5px solid #090d16;
           ">
-            <div class="comic-title" style="font-size:1.25rem; line-height:1;">RUTA</div>
-            <div style="font-size:0.72rem; color:#94a3b8; font-weight:700;">Salto ${snap.depth}/${boundInfo.height}</div>
+            <div class="comic-title" style="font-size:0.92rem; line-height:1;">RUTA</div>
+            <div style="font-size:0.58rem; color:#94a3b8; font-weight:700;">${snap.depth}/${boundInfo.height}</div>
           </div>
 
-          <div style="padding:10px 6px; display:flex; flex-direction:column; gap:10px; align-items:center;">
+          <div style="padding:5px 3px; display:flex; flex-direction:column; gap:4px; align-items:center;">
             ${sidebarStepsHtml}
           </div>
         </aside>
@@ -732,7 +735,3 @@ function render(): void {
 }
 
 render();
-
-
-
-
