@@ -2,8 +2,8 @@
 
 /**
  * Instancia completa del videojuego "Paradoja Dimensional"
- * Altura h = 4 | |V| = 23 (11 nodos internos V_I, 12 hojas L)
- * Cumple |L| = 12 <= 2^4 = 16 y W(l) = 1 <=> (e_l > 0) && (p_l === 1)
+ * Altura h = 4 | |V| = 21 (10 nodos internos V_I, 11 hojas L)
+ * Cumple |L| = 11 <= 2^4 = 16 y W(l) = 1 <=> (e_l > 0) && (p_l === 1)
  */
 export const sampleTree: BinaryDecisionTree = {
   root: 'r',
@@ -18,7 +18,7 @@ export const sampleTree: BinaryDecisionTree = {
         description:
           '¡Burp! Morty, la singularidad temporal está colapsando el garaje y nos quedamos sin fluido dimensional estable. La pistola tiene 100% de carga. ¿Hacia qué coordenadas saltamos?',
         imageAsset: '/assets/scenes/v_root.png',
-        option0Label: 'Saltar a la Ciudadela de los Ricks',
+        option0Label: 'Saltar a la Dimensión Cronenberg',
         option1Label: 'Saltar al planeta Gazorpazorp',
       },
     },
@@ -29,12 +29,12 @@ export const sampleTree: BinaryDecisionTree = {
       isLeaf: false,
       state: { energy: 75, hasPortalFluid: 0 },
       narrative: {
-        title: 'Ciudadela de los Ricks (Sector 7G)',
+        title: 'Ruinas de la Dimensión Cronenberg',
         description:
-          'El Consejo tiene la Ciudadela en cuarentena. Gastaste 25% de energía abriendo la brecha. Necesitamos fluido puro antes de que nos detecten.',
+          '¡Mala idea, Morty! Caímos en una ciudad infestada de monstruos mutantes y charcos ácidos. Gastaste 25% de energía abriendo la brecha y seguimos sin fluido (p = 0).',
         imageAsset: '/assets/scenes/v_0.png',
-        option0Label: 'Infiltrarse en la Bóveda del Consejo',
-        option1Label: 'Negociar en el Mercado Negro de Mortys',
+        option0Label: 'Refugiarse en el Búnker Subterráneo',
+        option1Label: 'Correr hacia el Mercado Abandonado',
       },
     },
     v1: {
@@ -59,10 +59,10 @@ export const sampleTree: BinaryDecisionTree = {
       narrative: {
         title: 'Bóveda de Alta Seguridad',
         description:
-          '¡Lo lograste! Aseguraste un cartucho de fluido dimensional estable (p = 1), pero saltaron las alarmas y la energía bajó a 50%.',
+          '¡Lo lograste! Aseguraste un cartucho de fluido dimensional estable (p = 1) dentro del búnker, pero saltaron las alarmas y la energía bajó a 50%.',
         imageAsset: '/assets/scenes/v_00.png',
         option0Label: 'Sobrecargar el Reactor Central para abrir portal',
-        option1Label: 'Escapar por los conductos de ventilación',
+        option1Label: 'Escapar por el túnel de servicio hacia el núcleo',
       },
     },
     v01: {
@@ -72,7 +72,7 @@ export const sampleTree: BinaryDecisionTree = {
       narrative: {
         title: 'Callejón del Mercado Negro',
         description:
-          'Un Rick contrabandista te ofrece fluido sin refinar a cambio de calibrar su sintetizador. Aún no tienes fluido estable (p = 0).',
+          'Un Rick sobreviviente te ofrece fluido sin refinar a cambio de calibrar su sintetizador. Aún no tienes fluido estable (p = 0).',
         imageAsset: '/assets/scenes/v_01.png',
         option0Label: 'Refinar el fluido en el Laboratorio Clandestino',
         option1Label: 'Robar el frasco y correr hacia el puerto',
@@ -110,7 +110,7 @@ export const sampleTree: BinaryDecisionTree = {
       isLeaf: false,
       state: { energy: 30, hasPortalFluid: 1 },
       narrative: {
-        title: 'Reactor Central de la Ciudadela',
+        title: 'Reactor Central de Emergencia',
         description:
           'Tienes fluido (p = 1) y 30% de energía. El reactor puede amplificar tu disparo o freír el circuito.',
         imageAsset: '/assets/scenes/v_000.png',
@@ -123,12 +123,12 @@ export const sampleTree: BinaryDecisionTree = {
       isLeaf: false,
       state: { energy: 25, hasPortalFluid: 1 },
       narrative: {
-        title: 'Conductos de Escape',
+        title: 'Cámara Secundaria del Reactor',
         description:
-          'Llegas al hangar exterior con fluido (p = 1) y 25% de energía. Una patrulla bloquea la salida.',
+          'Llegas a la salida de ventilación con fluido (p = 1) y 25% de energía. Una barrera bloquea el paso.',
         imageAsset: '/assets/scenes/v_000.png',
         option0Label: 'Disparar portal directo a la Tierra C-137',
-        option1Label: 'Usar escudo electromagnético para distraerlos',
+        option1Label: 'Usar escudo electromagnético para cruzar',
       },
     },
     v010: {
@@ -150,9 +150,9 @@ export const sampleTree: BinaryDecisionTree = {
       state: { energy: 15, hasPortalFluid: 0 },
       winValue: 0,
       narrative: {
-        title: 'DERROTA: Emboscada de la Federación Galáctica',
+        title: 'DERROTA: Emboscada sin Fluido',
         description:
-          'Aunque te queda 15% de energía (e > 0), el frasco robado estaba vacío (p = 0). La pistola emite chispas secas y son capturados.',
+          'Aunque te queda 15% de energía (e > 0), el frasco robado estaba vacío (p = 0). La pistola emite chispas secas y quedan atrapados.',
         imageAsset: '/assets/scenes/1_lose_fluid_1.jpeg',
       },
     },
@@ -203,7 +203,7 @@ export const sampleTree: BinaryDecisionTree = {
       narrative: {
         title: 'VICTORIA: Retorno Calculado a C-137',
         description:
-          '¡Escaparon! Aterrizas en el garaje con 10% de energía restante (e > 0) y fluido estable (p = 1). La paradoja temporal se cierra.',
+          '¡Escaparon! Aterrizas de vuelta con 10% de energía restante (e > 0) y fluido estable (p = 1). La paradoja temporal se cierra.',
         imageAsset: '/assets/scenes/1_win_2.png',
       },
     },
@@ -294,4 +294,3 @@ export const sampleTree: BinaryDecisionTree = {
   },
 };
 export const SAMPLE_RICK_MORTY_TREE = sampleTree;
-
