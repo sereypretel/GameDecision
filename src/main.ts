@@ -20,6 +20,11 @@ let oracleMessage: string | null = null;
 let showMathInspector = false;
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
+const BASE = import.meta.env.BASE_URL;
+
+function uiIcon(path: string, alt: string, size = 18): string {
+  return `<img src="${BASE}assets/ui/${path}" alt="${alt}" style="width:${size}px; height:${size}px; object-fit:contain; vertical-align:middle; flex-shrink:0;" onerror="this.style.display='none'" />`;
+}
 
 function render(): void {
   const snap = engine.getSnapshot();
@@ -31,8 +36,20 @@ function render(): void {
   // Fondo de escena: usa imagen en public/assets/ si existe o el arte SVG dinámico
   const fallbackBg = buildFallbackSceneDataUri(v);
   const assetUrl = v.narrative.imageAsset
-    ? `${import.meta.env.BASE_URL}${v.narrative.imageAsset.replace(/^\//, '')}`
+    ? `${BASE}${v.narrative.imageAsset.replace(/^\//, '')}`
     : '';
+
+  // Retrato dinámico del personaje según el estado de la partida
+  const portraitFile = snap.isGameOver
+    ? snap.hasWon
+      ? 'portraits/morty_celebrating.png'
+      : 'portraits/rick_panic.png'
+    : v.state.energy >= 50
+    ? 'portraits/rick_smug.png'
+    : 'portraits/rick_neutral.png';
+
+  const fluidIconFile =
+    v.state.hasPortalFluid === 1 ? 'icons/icon_fluid_ok.png' : 'icons/icon_fluid_empty.png';
 
   // Cápsulas verticales ultra compactas de ciudades/dimensiones recorridas
   const sidebarStepsHtml = Array.from({ length: boundInfo.height + 1 }, (_, stepIdx) => {
@@ -144,7 +161,6 @@ function render(): void {
           box-sizing: border-box !important;
         }
 
-        /* Header apilado: título arriba, medidores y botones abajo en grid */
         #game-stage > header {
           flex-direction: column !important;
           align-items: stretch !important;
@@ -168,7 +184,6 @@ function render(): void {
           width: 100% !important;
         }
 
-        /* Insignia del título ocupa todo el ancho arriba */
         #game-stage > header > div:last-child > div:first-child {
           grid-column: 1 / -1 !important;
           order: -1 !important;
@@ -193,7 +208,6 @@ function render(): void {
           font-size: 0.85rem !important;
         }
 
-        /* Zona central en columna */
         #game-stage > div {
           flex-direction: column !important;
           align-items: stretch !important;
@@ -202,7 +216,6 @@ function render(): void {
           flex: none !important;
         }
 
-        /* Barra de ruta convertida en tira horizontal ultra compacta */
         #game-stage aside {
           width: 100% !important;
           display: flex !important;
@@ -238,7 +251,6 @@ function render(): void {
           max-width: 54px !important;
         }
 
-        /* Visor matemático deslizable en móvil */
         #game-stage section {
           width: 100% !important;
           max-width: 100% !important;
@@ -257,7 +269,6 @@ function render(): void {
           height: 240px !important;
         }
 
-        /* Footer y placa de título sin superposición */
         #game-stage > footer {
           padding-top: 0 !important;
           display: flex !important;
@@ -280,7 +291,6 @@ function render(): void {
         #game-stage > footer > div:first-child > div:first-child {
           width: 42px !important;
           height: 42px !important;
-          font-size: 1.05rem !important;
         }
 
         #game-stage > footer > div:first-child .comic-title {
@@ -288,7 +298,6 @@ function render(): void {
           line-height: 1.1 !important;
         }
 
-        /* Cuadro amarillo de diálogo y botones de decisión */
         #game-stage > footer > div:last-child {
           padding: 22px 14px 14px !important;
         }
@@ -355,8 +364,9 @@ function render(): void {
           padding:12px 20px; box-shadow:0 5px 0 #090d16; display:flex; align-items:center; gap:20px;
         ">
           <div>
-            <div style="font-size:0.84rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:3px;">
-              &#9889; Energ&iacute;a Pistola: <span style="color:${energyColor};">${v.state.energy}%</span>
+            <div style="font-size:0.84rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:3px; display:flex; align-items:center; gap:6px;">
+              ${uiIcon('icons/icon_energy_bolt.png', 'Energía', 16)}
+              <span>Energ&iacute;a Pistola: <span style="color:${energyColor};">${v.state.energy}%</span></span>
             </div>
             <div style="width:175px; height:12px; background:#1e293b; border:2px solid #090d16; border-radius:999px; overflow:hidden;">
               <div style="width:${energyPct}%; height:100%; background:${energyColor}; transition:width 0.25s ease;"></div>
@@ -364,8 +374,9 @@ function render(): void {
           </div>
 
           <div style="border-left:2px solid #334155; padding-left:12px;">
-            <div style="font-size:0.84rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:2px;">
-              &#129514; Fluido Dimensional
+            <div style="font-size:0.84rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:2px; display:flex; align-items:center; gap:6px;">
+              ${uiIcon(fluidIconFile, 'Fluido', 16)}
+              <span>Fluido Dimensional</span>
             </div>
             <div style="font-weight:900; font-size:1.02rem; color:${v.state.hasPortalFluid === 1 ? '#39ff14' : '#f87171'};">
               ${v.state.hasPortalFluid === 1 ? 'CARGADO (LISTO)' : 'FRASCO VAC&Iacute;O'}
@@ -382,7 +393,7 @@ function render(): void {
             border-radius:999px;
             padding:9px 24px; display:flex; align-items:center; gap:10px;
           ">
-            <span style="font-size:1.15rem;">&#127744;</span>
+            ${uiIcon('icons/icon_portal_gun.png', 'Pistola de Portales', 26)}
             <span class="comic-title" style="font-size:1.65rem; color:#f8fafc; text-shadow:2px 2px 0 #090d16;">
               PARADOJA DIMENSIONAL
             </span>
@@ -397,9 +408,14 @@ function render(): void {
             border-radius:10px;
             font-weight:800;
             font-size:0.95rem;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            gap:6px;
             cursor:${oracleCharges > 0 ? 'pointer' : 'not-allowed'};
           ">
-            &#128302; Sensor Teorema 2 (${oracleCharges})
+            ${uiIcon('icons/icon_sensor_t2.png', 'Sensor', 18)}
+            <span>Sensor Teorema 2 (${oracleCharges})</span>
           </button>
 
           <button id="btn-toggle-math" style="
@@ -408,9 +424,14 @@ function render(): void {
             border:2.5px solid #090d16;
             box-shadow:0 3px 0 #090d16;
             padding:11px 18px; border-radius:10px; font-weight:800; font-size:0.95rem;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            gap:6px;
             cursor:pointer;
           ">
-            ${showMathInspector ? '&#128065; Ocultar Grafo' : '&#129518; Modo Matem&aacute;tico'}
+            ${uiIcon('icons/icon_graph_mode.png', 'Grafo', 18)}
+            <span>${showMathInspector ? 'Ocultar Grafo' : 'Modo Matem&aacute;tico'}</span>
           </button>
 
           <button id="btn-toggle-sound" title="Activar o silenciar efectos de sonido" style="
@@ -547,13 +568,13 @@ function render(): void {
             border-radius:50%;
             background:radial-gradient(circle, #bef264 15%, #39ff14 55%, #15803d 100%);
             border:3px solid #090d16;
+            overflow:hidden;
             display:flex;
             align-items:center;
             justify-content:center;
-            font-size:1.3rem;
             box-shadow:0 2px 0 #090d16;
           ">
-            ${snap.isGameOver ? (snap.hasWon ? '&#127942;' : '&#128128;') : '&#128300;'}
+            <img src="${BASE}assets/ui/${portraitFile}" alt="Personaje" style="width:100%; height:100%; object-fit:cover;" />
           </div>
 
           <span class="comic-title" style="font-size:1.55rem; color:#f8fafc; text-shadow:2px 2px 0 #090d16;">
@@ -648,9 +669,13 @@ function render(): void {
                       ? `<button id="btn-reveal-tree" class="choice-plate comic-title" style="
                            padding:18px 28px; min-height:76px; border-radius:14px; font-size:1.45rem;
                            color:#38bdf8;
+                           display:inline-flex;
+                           align-items:center;
+                           gap:8px;
                            cursor:pointer;
                          ">
-                           &#129518; VER RUTA EN EL GRAFO
+                           ${uiIcon('icons/icon_graph_mode.png', 'Grafo', 22)}
+                           <span>VER RUTA EN EL GRAFO</span>
                          </button>`
                       : ''
                   }
