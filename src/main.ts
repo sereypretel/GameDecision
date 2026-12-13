@@ -22,7 +22,7 @@ let showMathInspector = false;
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const BASE = import.meta.env.BASE_URL;
 
-function uiIcon(path: string, alt: string, size = 18): string {
+function uiIcon(path: string, alt: string, size = 26): string {
   return `<img src="${BASE}assets/ui/${path}" alt="${alt}" style="width:${size}px; height:${size}px; object-fit:contain; vertical-align:middle; flex-shrink:0;" onerror="this.style.display='none'" />`;
 }
 
